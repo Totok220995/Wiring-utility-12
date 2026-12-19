@@ -1,0 +1,78 @@
+<title>Flow utilitas pabrik</title>
+<meta name="claude:search" content="Menu pilihan simulasi interaktif utilitas pabrik: sistem angin bertekanan (kompresor Atlas) dan sistem nitrogen N2. Masing-masing punya diagram 2D dan model 3D dengan valve yang bisa dibuka atau ditutup, aliran bergerak dan area packing.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:dark;--bg:#0a111c;--panel:#0f1a2a;--line:#22344f;--text:#e8eef7;--muted:#92a5bf;--navy:#1b4bb5;--air:#eef3fa;--n2:#6fe6ff;--font:'Barlow Semi Condensed','Arial Narrow',system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:16px;line-height:1.4;
+  padding-block:28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.menu{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+h1{margin:0;font-size:clamp(1.5rem,4vw,2.4rem);font-weight:700;letter-spacing:.02em;text-transform:uppercase;text-wrap:balance}
+.sub{margin:0;color:var(--muted);max-width:60ch}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:700px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{display:flex;flex-direction:column;gap:14px;text-align:left;font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;cursor:pointer;min-width:0;transition:border-color .2s,transform .2s,background .2s}
+.card:hover{border-color:var(--c);transform:translateY(-2px);background:#12213a}
+.card:focus-visible{outline:2px solid var(--c);outline-offset:3px}
+.card svg{width:100%;height:auto;border-radius:9px;background:#0b1626;display:block}
+.card h2{margin:0;font-size:1.7rem;color:var(--c)}
+.card p{margin:0;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:.85rem;color:var(--text)}
+.go{margin-top:auto;font-weight:700;color:var(--c)}
+#stage{position:fixed;inset:0;background:var(--bg);display:none}
+#stage iframe{width:100%;height:100%;border:0;display:block}
+body.run{overflow:hidden}body.run #stage{display:block}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+<main class="menu" id="menu">
+  <header>
+    <h1>Flow utilitas pabrik</h1>
+    <p class="sub">Pilih sistem yang ingin disimulasikan. Keduanya mengalirkan ke area packing yang sama (mesin 1 sampai 30), dengan tampilan 2D dan 3D.</p>
+  </header>
+  <div class="grid">
+    <button class="card" style="--c:#cfe0ff" data-sys="angin" aria-label="Buka simulasi Angin">
+      <svg viewBox="0 0 320 130" aria-hidden="true">
+        <rect x="14" y="20" width="56" height="34" rx="4" fill="#9dbfe6"/><rect x="14" y="76" width="56" height="34" rx="4" fill="#9dbfe6"/>
+        <g fill="#aab3bd"><rect x="110" y="16" width="30" height="42" rx="8"/><rect x="110" y="72" width="30" height="42" rx="8"/><rect x="200" y="42" width="30" height="46" rx="8"/></g>
+        <g stroke="#eef3fa" stroke-width="5" fill="none" stroke-linecap="round"><path d="M70 37H110M70 93H110M140 37H170V65H200M140 93H170V65M230 65H270V100"/></g>
+        <rect x="248" y="100" width="58" height="20" rx="3" fill="#10304a" stroke="#2ee6a6"/>
+      </svg>
+      <h2>Angin</h2>
+      <p>Udara bertekanan: dua kompresor Atlas, tiga press tank, dryer, dan cath box.</p>
+      <div class="tags"><span>17 valve</span><span>2 kompresor</span><span>2D + 3D</span></div>
+      <span class="go">Buka simulasi ›</span>
+    </button>
+    <button class="card" style="--c:#6fe6ff" data-sys="n2" aria-label="Buka simulasi N2">
+      <svg viewBox="0 0 320 130" aria-hidden="true">
+        <rect x="14" y="16" width="64" height="98" rx="14" fill="#aab3bd"/>
+        <g fill="#d6f3fb" stroke="#7fb4c8"><rect x="130" y="12" width="40" height="42" rx="3"/><rect x="130" y="76" width="40" height="42" rx="3"/></g>
+        <rect x="214" y="52" width="22" height="26" rx="5" fill="#4a7bd6"/><rect x="258" y="46" width="16" height="38" rx="5" fill="#aab3bd"/>
+        <g stroke="#6fe6ff" stroke-width="5" fill="none" stroke-linecap="round"><path d="M78 65H104V33H130M104 65V97H130M170 33H196V65H214M170 97H196V65M236 65H258M274 65H300V118"/></g>
+      </svg>
+      <h2>N2</h2>
+      <p>Nitrogen: tanki storage, dua evaporator, regulator dengan bypass, dan filter.</p>
+      <div class="tags"><span>10 valve</span><span>2 evaporator</span><span>2D + 3D</span></div>
+      <span class="go">Buka simulasi ›</span>
+    </button>
+  </div>
+</main>
+<div id="stage"></div>
+<script>
+(function(){
+  var FILES={angin:'Simulasi Angin.html',n2:'Simulasi N2.html'},stage=document.getElementById('stage');
+  function show(){
+    var k=(location.hash||'').slice(1);
+    stage.innerHTML='';
+    if(FILES[k]){
+      var f=document.createElement('iframe');f.src=FILES[k];f.title=k==='n2'?'Simulasi N2':'Simulasi Angin';
+      stage.appendChild(f);document.body.classList.add('run');
+    }else document.body.classList.remove('run');
+  }
+  document.querySelectorAll('[data-sys]').forEach(function(b){b.addEventListener('click',function(){location.hash=b.dataset.sys;});});
+  window.addEventListener('hashchange',show);
+  window.addEventListener('message',function(e){if(e.data==='flow-menu'){location.hash='';history.replaceState(null,'',location.pathname+location.search);show();}});
+  show();
+})();
+</script>
